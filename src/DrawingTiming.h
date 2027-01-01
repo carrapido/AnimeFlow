@@ -17,3 +17,5 @@ struct ClipInspector {
 DrawingPair locateDrawings(double position, int longestRepeat, const ClipInspector& clip);
 
 double slowedPosition(double time, double firstAvailableFrame, double speed);
+
+double numberedPosition(double frameNumber, double firstAvailableFrame, double lastAvailableFrame);

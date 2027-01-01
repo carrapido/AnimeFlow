@@ -8,6 +8,7 @@
 
 #include "ofxsImageEffect.h"
 
+#include "DrawingTiming.h"
 #import "FlowRenderer.h"
 
 static const char* const kPluginName = "AnimeFlow";
@@ -15,11 +16,15 @@ static const char* const kPluginGrouping = "AnimeFlow";
 static const char* const kPluginIdentifier = "com.crpd.AnimeFlow";
 static const char* const kPluginDescription = "Smooths held anime drawings with the RIFE 4.14 network, running on Metal.";
 
+static const char* const kTimeRemap = "timeRemap";
 static const char* const kSpeed = "speed";
+static const char* const kFrameNumber = "frameNumber";
 static const char* const kLongestRepeat = "longestRepeat";
 static const char* const kRepeatTolerance = "repeatTolerance";
 static const char* const kHoldAbove = "holdAbove";
 static const char* const kLargeMotion = "largeMotion";
+
+enum TimeRemap { kBySpeed, kByFrameNumber };
 
 static FlowRenderer* sharedRenderer(id<MTLDevice> device) {
     static FlowRenderer* renderer;
@@ -48,11 +53,19 @@ public:
         : ImageEffect(handle),
           _output(fetchClip(kOfxImageEffectOutputClipName)),
           _source(fetchClip(kOfxImageEffectSimpleSourceClipName)),
+          _timeRemap(fetchChoiceParam(kTimeRemap)),
           _speed(fetchDoubleParam(kSpeed)),
+          _frameNumber(fetchDoubleParam(kFrameNumber)),
           _longestRepeat(fetchIntParam(kLongestRepeat)),
           _repeatTolerance(fetchDoubleParam(kRepeatTolerance)),
           _holdAbove(fetchDoubleParam(kHoldAbove)),
-          _largeMotion(fetchBooleanParam(kLargeMotion)) {}
+          _largeMotion(fetchBooleanParam(kLargeMotion)) {
+        enableChosenTimeControl();
+    }
+
+    void changedParam(const OFX::InstanceChangedArgs&, const std::string& name) override {
+        if (name == kTimeRemap) enableChosenTimeControl();
+    }
 
     void getFramesNeeded(const OFX::FramesNeededArguments& arguments, OFX::FramesNeededSetter& frames) override {
         const double position = sourcePosition(arguments.time);
@@ -71,8 +84,22 @@ public:
     }
 
 private:
+    void enableChosenTimeControl() {
+        const bool byFrameNumber = isRemappedByFrameNumber();
+        _speed->setEnabled(!byFrameNumber);
+        _frameNumber->setEnabled(byFrameNumber);
+    }
+
+    bool isRemappedByFrameNumber() const {
+        int choice = kBySpeed;
+        _timeRemap->getValue(choice);
+        return choice == kByFrameNumber;
+    }
+
     double sourcePosition(double time) const {
-        return slowedPosition(time, _source->getFrameRange().min, _speed->getValueAtTime(time) / 100);
+        const OfxRangeD available = _source->getFrameRange();
+        if (isRemappedByFrameNumber()) return numberedPosition(_frameNumber->getValueAtTime(time), available.min, available.max);
+        return slowedPosition(time, available.min, _speed->getValueAtTime(time) / 100);
     }
 
     FlowSettings settingsAt(double time) const {
@@ -126,7 +153,9 @@ private:
 
     OFX::Clip* _output;
     OFX::Clip* _source;
+    OFX::ChoiceParam* _timeRemap;
     OFX::DoubleParam* _speed;
+    OFX::DoubleParam* _frameNumber;
     OFX::IntParam* _longestRepeat;
     OFX::DoubleParam* _repeatTolerance;
     OFX::DoubleParam* _holdAbove;
@@ -135,7 +164,7 @@ private:
 
 class AnimeFlowFactory : public OFX::PluginFactoryHelper<AnimeFlowFactory> {
 public:
-    AnimeFlowFactory() : PluginFactoryHelper(kPluginIdentifier, 1, 0) {}
+    AnimeFlowFactory() : PluginFactoryHelper(kPluginIdentifier, 1, 1) {}
 
     void describe(OFX::ImageEffectDescriptor& effect) override {
         effect.setLabels(kPluginName, kPluginName, kPluginName);
@@ -160,7 +189,9 @@ public:
         describeClip(effect, kOfxImageEffectOutputClipName);
 
         OFX::PageParamDescriptor* page = effect.definePageParam("Controls");
+        page->addChild(*describeTimeRemap(effect));
         page->addChild(*describeSlider(effect, kSpeed, "Speed %", "Playback speed. 50 is half speed.", 100, 1, 100));
+        page->addChild(*describeFrameNumber(effect));
         page->addChild(*describeRepeat(effect));
         page->addChild(*describeSlider(effect, kRepeatTolerance, "Repeat Tolerance", "Raise it when film grain hides repeated drawings.", 1, 0.1, 5));
         page->addChild(*describeSlider(effect, kHoldAbove, "Hold Above %", "Keeps the drawing when the change is larger than this, as in scene cuts.", kSceneCutAverage * 100, 1, 50));
@@ -177,6 +208,17 @@ private:
         return clip;
     }
 
+    OFX::ChoiceParamDescriptor* describeTimeRemap(OFX::ImageEffectDescriptor& effect) {
+        OFX::ChoiceParamDescriptor* menu = effect.defineChoiceParam(kTimeRemap);
+        menu->setLabels("Time Remap", "Time Remap", "Time Remap");
+        menu->setHint("Speed plays the clip at a constant rate. Frame Number shows the source frame you choose, so you can keyframe it.");
+        menu->appendOption("Speed");
+        menu->appendOption("Frame Number");
+        menu->setDefault(kBySpeed);
+        menu->setAnimates(false);
+        return menu;
+    }
+
     OFX::DoubleParamDescriptor* describeSlider(OFX::ImageEffectDescriptor& effect, const char* name, const char* label, const char* hint, double value, double lowest, double highest) {
         OFX::DoubleParamDescriptor* slider = effect.defineDoubleParam(name);
         slider->setLabels(label, label, label);
@@ -184,6 +226,12 @@ private:
         slider->setDefault(value);
         slider->setRange(lowest, highest);
         slider->setDisplayRange(lowest, highest);
+        return slider;
+    }
+
+    OFX::DoubleParamDescriptor* describeFrameNumber(OFX::ImageEffectDescriptor& effect) {
+        OFX::DoubleParamDescriptor* slider = describeSlider(effect, kFrameNumber, "Frame", "Source frame to show, counted from the start of the clip. 10.5 is halfway between frames 10 and 11.", 0, 0, 100000);
+        slider->setDisplayRange(0, 240);
         return slider;
     }
 

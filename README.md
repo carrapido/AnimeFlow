@@ -40,13 +40,17 @@ Requires Xcode and the OpenFX SDK that Resolve installs in `/Library/Application
 
 | Control | Use |
 |---|---|
-| Speed % | 50 is half speed |
+| Time Remap | Speed plays at a constant rate. Frame Number shows the source frame you choose |
+| Speed % | 50 is half speed. Used when Time Remap is Speed |
+| Frame | Source frame to show, counted from the start of the clip. Used when Time Remap is Frame Number |
 | Longest Repeat | Drawings held for more frames than this stay still |
 | Repeat Tolerance | Raise it when film grain hides repeated drawings |
 | Hold Above % | Keeps the drawing when the change is larger than this |
 | Large Motion | Analyses at half scale, for wider movements |
 
 Speed does not change the clip length: at 50 the clip shows the first half of its action.
+
+For speed ramps, choose Frame Number and keyframe Frame. For example, 0 at the start and 20 forty frames later plays at half speed; a steeper curve plays faster. Past the last frame, the clip holds it.
 
 ## Limits
 

@@ -40,5 +40,9 @@ int main() {
     passed &= expectPosition("slow motion starts at the first frame of an untrimmed clip", slowedPosition(10, 0, 0.5), 5);
     passed &= expectPosition("slow motion follows hosts that count from the timeline", slowedPosition(86410, 86400, 0.5), 86405);
     passed &= expectPosition("normal speed keeps the time", slowedPosition(10, -140, 1), 10);
+    passed &= expectPosition("frame numbers count from the trim point", numberedPosition(10, -140, 99), 10);
+    passed &= expectPosition("frame numbers follow hosts that count from the timeline", numberedPosition(10, 86400, 86495), 86410);
+    passed &= expectPosition("frame numbers accept positions between frames", numberedPosition(10.5, -140, 99), 10.5);
+    passed &= expectPosition("frame numbers past the end stay on the last frame", numberedPosition(500, -140, 99), 99);
     return passed ? 0 : 1;
 }

@@ -27,7 +27,15 @@ DrawingPair locateDrawings(double position, int longestRepeat, const ClipInspect
     return {first, second, static_cast<float>((position - first) / (second - first))};
 }
 
+static double clipStart(double firstAvailableFrame) {
+    return std::max(firstAvailableFrame, 0.0);
+}
+
 double slowedPosition(double time, double firstAvailableFrame, double speed) {
-    const double clipStart = std::max(firstAvailableFrame, 0.0);
-    return clipStart + (time - clipStart) * speed;
+    const double start = clipStart(firstAvailableFrame);
+    return start + (time - start) * speed;
+}
+
+double numberedPosition(double frameNumber, double firstAvailableFrame, double lastAvailableFrame) {
+    return std::min(clipStart(firstAvailableFrame) + frameNumber, lastAvailableFrame);
 }
