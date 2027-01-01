@@ -2,6 +2,10 @@
 
 OpenFX plugin for DaVinci Resolve on Apple silicon. It finds the drawings that anime holds for several frames and generates the motion between them with the RIFE 4.14 network, running on Metal through MPSGraph.
 
+![The same shot at normal speed, with its dead frames and without them](docs/no-dead-frames.gif)
+
+Normal speed. Top: the source, where 25 of these 64 frames repeat the previous drawing. Bottom: AnimeFlow, with no repeated frames. Repeat Tolerance 5 and Hold Above 50.
+
 ![The same shot at 64% speed, before and after AnimeFlow](docs/before-after.gif)
 
 The same shot at 64% speed. Top: source frames only. Bottom: AnimeFlow with Repeat Tolerance 5 and Hold Above 50.
