@@ -2,13 +2,13 @@
 
 OpenFX plugin for DaVinci Resolve on Apple silicon. It finds the drawings that anime holds for several frames and generates the motion between them with the RIFE 4.14 network, running on Metal through MPSGraph.
 
-![The same shot at normal speed, with its dead frames and without them](docs/no-dead-frames.gif)
+![The same shot at 50% speed: source, AnimeFlow with dead frames, AnimeFlow without dead frames](docs/dead-frames-comparison.gif)
 
-Normal speed. Top: the source, where 25 of these 64 frames repeat the previous drawing. Bottom: AnimeFlow, with no repeated frames. Repeat Tolerance 5 and Hold Above 50.
+The same shot at 50% speed, with Hold Above 50:
 
-![The same shot at 64% speed, before and after AnimeFlow](docs/before-after.gif)
-
-The same shot at 64% speed. Top: source frames only. Bottom: AnimeFlow with Repeat Tolerance 5 and Hold Above 50.
+- **Before:** source frames only
+- **AnimeFlow (dead frames):** Repeat Tolerance 0 turns off the detection of repeated drawings, so the motion stops at every repeat
+- **AnimeFlow (no dead frames):** Repeat Tolerance 5 finds the repeats and spreads the motion between different drawings
 
 ## Requirements
 
@@ -68,4 +68,4 @@ Network and weights: [Practical-RIFE](https://github.com/hzwer/Practical-RIFE) 4
 
 ## License
 
-AnimeFlow is released under the [MIT license](LICENSE). Third-party parts keep their own licenses, listed above. The GIFs show short excerpts of Chainsaw Man – The Movie: Reze Arc, which belongs to its owners and is not covered by this license.
+AnimeFlow is released under the [MIT license](LICENSE). Third-party parts keep their own licenses, listed above. The GIF shows a short excerpt of Chainsaw Man – The Movie: Reze Arc, which belongs to its owners and is not covered by this license.
