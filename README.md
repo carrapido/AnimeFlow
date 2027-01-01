@@ -4,7 +4,7 @@ OpenFX plugin for DaVinci Resolve on Apple silicon. It finds the drawings that a
 
 ![The same shot at 50% speed: source, AnimeFlow with dead frames, AnimeFlow without dead frames](docs/dead-frames-comparison.gif)
 
-The same shot at 50% speed, with Hold Above 50:
+The same shot at 50% speed, with Hold Above 50 and Large Motion on:
 
 - **Before:** source frames only
 - **AnimeFlow (dead frames):** Repeat Tolerance 0 turns off the detection of repeated drawings, so the motion stops at every repeat
@@ -51,7 +51,7 @@ Speed does not change the clip length: at 50 the clip shows the first half of it
 ## Limits
 
 - Not real time. An interpolated 1080p frame takes about 0.35 s on an M1, so render before judging playback
-- Very large jumps between drawings deform. Lower Hold Above to keep the original drawing there
+- Very large jumps between drawings can deform. Turn on Large Motion first; if the jump still deforms, lower Hold Above to keep the original drawing there
 
 ## Source layout
 
