@@ -64,4 +64,8 @@ Speed does not change the clip length: at 50 the clip shows the first half of it
 
 ## Credits
 
-Network and weights: [Practical-RIFE](https://github.com/hzwer/Practical-RIFE) 4.14, MIT license (`third_party/rife/LICENSE`). Plugin wrapper: OpenFX Support Library (`third_party/openfx/LICENSE`). The GIF shows a short excerpt of Chainsaw Man – The Movie: Reze Arc, which belongs to its owners.
+Network and weights: [Practical-RIFE](https://github.com/hzwer/Practical-RIFE) 4.14, MIT license (`third_party/rife/LICENSE`). Plugin wrapper: OpenFX Support Library (`third_party/openfx/LICENSE`).
+
+## License
+
+AnimeFlow is released under the [MIT license](LICENSE). Third-party parts keep their own licenses, listed above. The GIFs show short excerpts of Chainsaw Man – The Movie: Reze Arc, which belongs to its owners and is not covered by this license.
