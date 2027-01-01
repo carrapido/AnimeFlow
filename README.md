@@ -2,11 +2,11 @@
 
 OpenFX plugin for DaVinci Resolve on Apple silicon. It finds the drawings that anime holds for several frames and generates the motion between them with the RIFE 4.14 network, running on Metal through MPSGraph.
 
-![The same shot at 50% speed in four versions: source, dead frames, no dead frames, no dead frames with Large Motion](docs/dead-frames-comparison.gif)
+![The same shot at 25% speed in four versions: source, dead frames, no dead frames, no dead frames with Large Motion](docs/dead-frames-comparison.gif)
 
-The same shot at 50% speed, with Hold Above 50:
+The same shot at 25% speed, with Hold Above 50:
 
-- **Before:** source frames only
+- **Before:** source frames only, so each drawing freezes until the next one
 - **AnimeFlow (dead frames):** Repeat Tolerance 0 turns off the detection of repeated drawings, so the motion stops at every repeat
 - **AnimeFlow (no dead frames):** Repeat Tolerance 5 finds the repeats and spreads the motion between different drawings. The sudden drop of the head still deforms
 - **AnimeFlow (no dead frames + Large Motion):** Large Motion follows that drop and keeps the face and hair in shape
